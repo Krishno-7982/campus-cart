@@ -85,3 +85,5 @@ class ListingImage(Base):
     image_url = Column(String(500), nullable=False)
 
     listing = relationship("Listing", back_populates="images")
+
+
