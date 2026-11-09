@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.db import get_db
+from app.helpers import is_authenticated
 from user import controller
 from user.dtos import UserSchema, UserResponseSchema, LoginSchema
 
@@ -17,3 +18,7 @@ def create_user(body: UserSchema, db: Session = Depends(get_db)):
 @user_routes.post("/login")
 def login(body: LoginSchema, db: Session = Depends(get_db)):
     return controller.login_user(body, db)
+
+@user_routes.get("/me", response_model=UserResponseSchema)
+def read_me(current_user = Depends(is_authenticated)):
+    return current_user
