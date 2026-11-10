@@ -74,3 +74,22 @@ def get_listings(
         .all()
     )
     return listings
+
+
+def get_my_listings(current_user: User, db: Session):
+    listings = (
+        db.query(Listing)
+        .filter(Listing.seller_id == current_user.id)
+        .order_by(Listing.created_at.desc())
+        .all()
+    )
+    return listings
+
+def get_listing(listing_id: int, db: Session):
+    listing = db.query(Listing).filter(Listing.id == listing_id).first()
+    if not listing:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Listing not found.",
+        )
+    return listing

@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session 
 from listing.dtos import CategoryOut, ListingOut, ListingCreate
 from app.db import get_db
 from app.helpers import is_authenticated
-from app.models import Condition
+from app.models import Condition, Listing
 
 from listing import controller
 
@@ -41,3 +41,16 @@ def browse_listings(
     return controller.get_listings(
         db, q, category_id, min_price, max_price, condition, skip, limit
     )
+
+
+@listing_routes.get("/me", response_model=list[ListingOut])
+def read_my_listings(
+    current_user = Depends(is_authenticated),
+    db: Session = Depends(get_db),
+):
+    return controller.get_my_listings(current_user, db)
+
+
+@listing_routes.get("/{listing_id}", response_model=ListingOut)
+def read_listing(listing_id: int, db: Session = Depends(get_db)):
+    return controller.get_listing(listing_id, db)
