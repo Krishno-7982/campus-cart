@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Query
 from sqlalchemy.orm import Session 
 from listing.dtos import CategoryOut, ListingOut, ListingCreate
 from app.db import get_db
 from app.helpers import is_authenticated
+from app.models import Condition
 
 from listing import controller
 
@@ -25,3 +26,18 @@ def add_listing(
     db: Session = Depends(get_db),
 ):
     return controller.create_listing(current_user, db, body)
+
+@listing_routes.get("/", response_model=list[ListingOut], status_code=status.HTTP_200_OK)
+def browse_listings(
+    q: str | None = None,
+    category_id: int | None = None,
+    min_price: int | None = Query(default=None, ge=0),
+    max_price: int | None = Query(default=None, ge=0),
+    condition: Condition | None = None,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=20, ge=1, le=50),
+    db: Session = Depends(get_db),
+):
+    return controller.get_listings(
+        db, q, category_id, min_price, max_price, condition, skip, limit
+    )

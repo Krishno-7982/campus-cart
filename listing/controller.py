@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app.models import Category, Listing, User
+from app.models import Category, Condition, Listing, User, Status
 from listing.dtos import ListingCreate
 
 from fastapi import HTTPException, status
@@ -39,3 +39,38 @@ def create_listing(current_user: User, db: Session, body:ListingCreate):
     db.commit()
     db.refresh(new_listing)
     return new_listing
+
+def get_listings(
+    db: Session,
+    q: str | None,
+    category_id: int | None,
+    min_price: int | None,
+    max_price: int | None,
+    condition: Condition | None,
+    skip: int,
+    limit: int,
+):
+    query = db.query(Listing).filter(Listing.status == Status.available)
+
+    if q:
+        query = query.filter(Listing.title.ilike(f"%{q}%"))
+
+    if category_id:
+        query = query.filter(Listing.category_id == category_id)
+
+    if min_price is not None:
+        query = query.filter(Listing.price >= min_price)
+
+    if max_price is not None:
+        query = query.filter(Listing.price <= max_price)
+
+    if condition:
+        query = query.filter(Listing.condition == condition)
+
+    listings = (
+        query.order_by(Listing.created_at.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+    return listings
