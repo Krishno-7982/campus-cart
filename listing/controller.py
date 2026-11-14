@@ -95,6 +95,14 @@ def get_listing(listing_id: int, db: Session):
     return listing
 
 def mark_sold(listing_id: int, current_user: User, db : Session):
+    listing = get_owned_listing(listing_id, current_user, db)
+    listing.status = Status.sold
+    db.commit()
+    db.refresh(listing)
+    return listing
+
+
+def get_owned_listing(listing_id: int, current_user: User, db: Session):
     listing = db.query(Listing).filter(Listing.id == listing_id).first()
     if not listing:
         raise HTTPException(
@@ -104,14 +112,7 @@ def mark_sold(listing_id: int, current_user: User, db : Session):
     if listing.seller_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="You can only modify your own listing!"
+            detail="You can only modify your own listing!",
         )
-    if listing.status == Status.sold:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Listing is already sold",
-        )
-    listing.status = Status.sold
-    db.commit()
-    db.refresh(listing)
     return listing
+    
