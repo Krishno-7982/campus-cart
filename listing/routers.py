@@ -54,3 +54,13 @@ def read_my_listings(
 @listing_routes.get("/{listing_id}", response_model=ListingOut)
 def read_listing(listing_id: int, db: Session = Depends(get_db)):
     return controller.get_listing(listing_id, db)
+
+
+@listing_routes.patch("/{listing_id}/sold", response_model=ListingOut)
+def sell_listing(
+    listing_id: int,
+    current_user = Depends(is_authenticated),
+    db: Session = Depends(get_db),
+):
+    return controller.mark_sold(listing_id, current_user, db)
+

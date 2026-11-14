@@ -93,3 +93,25 @@ def get_listing(listing_id: int, db: Session):
             detail="Listing not found.",
         )
     return listing
+
+def mark_sold(listing_id: int, current_user: User, db : Session):
+    listing = db.query(Listing).filter(Listing.id == listing_id).first()
+    if not listing:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Listing not found",
+        )
+    if listing.seller_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only modify your own listing!"
+        )
+    if listing.status == Status.sold:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Listing is already sold",
+        )
+    listing.status = Status.sold
+    db.commit()
+    db.refresh(listing)
+    return listing
