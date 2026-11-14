@@ -64,3 +64,12 @@ def sell_listing(
 ):
     return controller.mark_sold(listing_id, current_user, db)
 
+
+
+@listing_routes.delete("/{listing_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_listing(
+    listing_id: int,
+    current_user = Depends(is_authenticated),
+    db: Session = Depends(get_db),
+):
+    controller.delete_listing(listing_id, current_user, db)

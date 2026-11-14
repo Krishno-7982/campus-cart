@@ -115,4 +115,9 @@ def get_owned_listing(listing_id: int, current_user: User, db: Session):
             detail="You can only modify your own listing!",
         )
     return listing
-    
+
+def delete_listing(listing_id: int, current_user: User, db: Session):
+    listing = get_owned_listing(listing_id, current_user, db)
+    db.delete(listing)
+    db.commit()
+
