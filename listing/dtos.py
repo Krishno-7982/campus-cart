@@ -40,3 +40,15 @@ class ListingOut(BaseModel):
     seller: SellerOut
     category: CategoryOut
     model_config = ConfigDict(from_attributes=True)
+
+
+class ListingUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=150)
+    description: str | None = Field(default=None, min_length=1)
+    price: int | None = Field(default=None, gt=0)
+    category_id: int | None = None
+    condition: Condition | None = None
+    original_price: int | None = Field(default=None, gt=0)
+    age_months: int | None = Field(default=None, ge=0)
+
+

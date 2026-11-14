@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
 from app.models import Category, Condition, Listing, User, Status
-from listing.dtos import ListingCreate
+from listing.dtos import ListingCreate, ListingUpdate
 
 from fastapi import HTTPException, status
 
@@ -120,4 +120,25 @@ def delete_listing(listing_id: int, current_user: User, db: Session):
     listing = get_owned_listing(listing_id, current_user, db)
     db.delete(listing)
     db.commit()
+
+
+def update_listing(listing_id: int, body: ListingUpdate, current_user: User, db: Session):
+    listing = get_owned_listing(listing_id, current_user, db)
+    data = body.model_dump(exclude_unset=True)
+
+    if "category_id" in data:
+        category = db.query(Category).filter(Category.id == data["category_id"]).first()
+        if not category:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Category not found.",
+            )
+
+    for field, value in data.items():
+        setattr(listing, field, value)
+
+    db.commit()
+    db.refresh(listing)
+    return listing
+
 

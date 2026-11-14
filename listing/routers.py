@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session 
-from listing.dtos import CategoryOut, ListingOut, ListingCreate
+from listing.dtos import CategoryOut, ListingOut, ListingCreate, ListingUpdate
 from app.db import get_db
 from app.helpers import is_authenticated
 from app.models import Condition, Listing
@@ -73,3 +73,13 @@ def remove_listing(
     db: Session = Depends(get_db),
 ):
     controller.delete_listing(listing_id, current_user, db)
+
+
+@listing_routes.patch("/{listing_id}", response_model=ListingOut)
+def edit_listing(
+    listing_id: int,
+    body: ListingUpdate,
+    current_user = Depends(is_authenticated),
+    db: Session = Depends(get_db),
+):
+    return controller.update_listing(listing_id, body, current_user, db)
