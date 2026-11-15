@@ -26,6 +26,11 @@ class ListingCreate(BaseModel):
     original_price: int | None = Field(default=None, gt=0)
     age_months: int | None = Field(default=None, ge=0)
 
+class ImageOut(BaseModel):
+    id: int
+    image_url: str
+    model_config =  ConfigDict(from_attributes=True)
+
 
 class ListingOut(BaseModel):
     id: int
@@ -40,7 +45,7 @@ class ListingOut(BaseModel):
     seller: SellerOut
     category: CategoryOut
     model_config = ConfigDict(from_attributes=True)
-
+    images: list[ImageOut] = []
 
 class ListingUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=150)
