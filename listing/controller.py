@@ -3,7 +3,9 @@ from sqlalchemy.orm import Session
 from app.models import Category, Condition, Listing, User, Status
 from listing.dtos import ListingCreate, ListingUpdate
 
-from fastapi import HTTPException, status
+from fastapi import HTTPException, status, UploadFile
+from app.models import ListingImage
+from app.storage import save_image
 
 
 def get_categories(current_user, db: Session):
@@ -142,3 +144,21 @@ def update_listing(listing_id: int, body: ListingUpdate, current_user: User, db:
     return listing
 
 
+
+
+def add_listing_image(listing_id: int, file: UploadFile, current_user: User, db: Session):
+    listing = get_owned_listing(listing_id, current_user, db)
+
+    if len(listing.images) >= 5:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Maximum 5 images per listing.",
+        )
+
+    url = save_image(file)
+    
+    new_image = ListingImage(listing_id=listing.id, image_url=url)
+    db.add(new_image)
+    db.commit()
+    db.refresh(listing)
+    return listing
