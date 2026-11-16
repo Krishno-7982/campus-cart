@@ -21,6 +21,10 @@ def is_authenticated(
             settings.SECRET_KEY,
             algorithms=[settings.ALGORITHM],
         )
+        
+        if data.get("purpose") == "verify":
+            raise InvalidTokenError()
+        
         user_id = int(data["sub"])
     except (InvalidTokenError, KeyError, ValueError):
         raise HTTPException(

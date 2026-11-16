@@ -58,3 +58,39 @@ def login_user(body: LoginSchema, db: Session):
         algorithm=settings.ALGORITHM,
     )
     return {"access_token": token, "token_type": "bearer"}
+
+
+
+def create_verification_token(user_id: int) -> str:
+    expire = datetime.now(timezone.utc) + timedelta(hours=24)
+    return jwt.encode(
+        {"sub": str(user_id), "purpose": "verify", "exp": expire},
+        settings.SECRET_KEY,
+        algorithm=settings.ALGORITHM,
+    )
+
+
+def verify_email(token: str, db: Session):
+    try:
+        data = jwt.decode(
+            token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM],
+        )
+        if data.get("purpose") != "verify":
+            raise jwt.InvalidTokenError()
+        user_id = int(data["sub"])
+    except (jwt.InvalidTokenError, KeyError, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired verification link",
+        )
+
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found.",
+        )
+
+    user.is_verified = True
+    db.commit()
+    return {"message": "Email verified successfully. You can now post listings."}

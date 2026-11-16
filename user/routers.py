@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, status, BackgroundTasks
 from sqlalchemy.orm import Session
-
+from app.config import settings
 from app.mail import send_email
 from app.db import get_db
 from app.helpers import is_authenticated
@@ -20,7 +20,9 @@ def create_user(
     db: Session = Depends(get_db),
 ):
     user = controller.register(body, db)
-    bg_tasks.add_task(send_email, [user.email])
+    token = controller.create_verification_token(user.id)
+    link = f"http://127.0.0.1:8000/user/verify?token={token}"
+    bg_tasks.add_task(send_email, [user.email], user.name, link)
     return user
 
 
@@ -31,3 +33,8 @@ def login(body: LoginSchema, db: Session = Depends(get_db)):
 @user_routes.get("/me", response_model=UserResponseSchema)
 def read_me(current_user = Depends(is_authenticated)):
     return current_user
+
+
+@user_routes.get("/verify")
+def verify(token: str, db: Session = Depends(get_db)):
+    return controller.verify_email(token, db)

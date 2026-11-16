@@ -13,11 +13,15 @@ conf = ConnectionConfig(
     USE_CREDENTIALS=True,
 )
 
-async def send_email(emails: List[str]):
-    html = "<p>Hi, Thanks for registering NIT Meghalaya's Campus Cart!</p>"
+async def send_email(emails: List[str], name: str, link: str):
+    html = f"""
+    <p>Hi {name}, welcome to NIT Meghalaya's Campus Cart!</p>
+    <p>Please verify your email by clicking the link below (valid for 24 hours):</p>
+    <p><a href="{link}">Verify my email</a></p>
+    """
     try:
         message = MessageSchema(
-            subject="Registration successful",
+            subject="Verify your Campus Cart email",
             recipients=emails,
             body=html,
             subtype=MessageType.html,
