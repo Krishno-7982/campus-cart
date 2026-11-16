@@ -2,7 +2,7 @@ import enum
 from datetime import datetime, timezone
 
 from sqlalchemy import (
-    Column, Integer, String, Text, Enum, DateTime, ForeignKey
+    Column, Integer, String, Text, Enum, DateTime, ForeignKey, Boolean
 )
 from sqlalchemy.orm import relationship
 
@@ -35,9 +35,9 @@ class User(Base):
     phone = Column(String(15))
     hostel = Column(String(50))
     created_at = Column(DateTime(timezone=True), default=utcnow)
-
+    is_verified = Column(Boolean, nullable=False, default=False, server_default="false")
     listings = relationship("Listing", back_populates="seller")
-
+    
 
 class Category(Base):
     __tablename__ = "categories"
