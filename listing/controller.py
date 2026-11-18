@@ -1,4 +1,4 @@
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.models import Category, Condition, Listing, User, Status
 from listing.dtos import ListingCreate, ListingUpdate
@@ -56,7 +56,11 @@ def get_listings(
     skip: int,
     limit: int,
 ):
-    query = db.query(Listing).filter(Listing.status == Status.available)
+    query = db.query(Listing).options(
+            joinedload(Listing.seller),
+            joinedload(Listing.category),
+            selectinload(Listing.images),
+        ).filter(Listing.status == Status.available)
 
     if q:
         query = query.filter(Listing.title.ilike(f"%{q}%"))
@@ -84,15 +88,22 @@ def get_listings(
 
 def get_my_listings(current_user: User, db: Session):
     listings = (
-        db.query(Listing)
-        .filter(Listing.seller_id == current_user.id)
+        db.query(Listing).options(
+            joinedload(Listing.seller),
+            joinedload(Listing.category),
+            selectinload(Listing.images),
+        ).filter(Listing.seller_id == current_user.id)
         .order_by(Listing.created_at.desc())
         .all()
     )
     return listings
 
 def get_listing(listing_id: int, db: Session):
-    listing = db.query(Listing).filter(Listing.id == listing_id).first()
+    listing = db.query(Listing).options(
+            joinedload(Listing.seller),
+            joinedload(Listing.category),
+            selectinload(Listing.images),
+            ).filter(Listing.id == listing_id).first()
     if not listing:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
