@@ -21,6 +21,12 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 def register(body: UserSchema, db: Session):
+    domain = settings.ALLOWED_EMAIL_DOMAIN
+    if domain and not body.email.lower().endswith("@" + domain):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Please use  your @{domain} email address."
+        )
     if db.query(User).filter(User.email == body.email).first():
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
