@@ -9,13 +9,9 @@ from app.storage import save_image
 
 
 def get_categories(current_user, db: Session):
-    categories = db.query(Category).all()
-    if not categories:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="No categories found.",
-        )
-    return categories
+    return db.query(Category).all()
+
+
 
 def create_listing(current_user: User, db: Session, body:ListingCreate):
     if not current_user.is_verified:
