@@ -18,7 +18,11 @@ def get_categories(current_user, db: Session):
     return categories
 
 def create_listing(current_user: User, db: Session, body:ListingCreate):
-
+    if not current_user.is_verified:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Please verify your email before posting listings.",
+    )
     category = db.query(Category).filter(Category.id == body.category_id).first()
     if not category:
         raise HTTPException(
