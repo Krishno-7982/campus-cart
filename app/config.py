@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     MAIL_SERVER: str
     MAIL_PORT:int
     ALLOWED_EMAIL_DOMAIN: str = ""
+    TEST_DATABASE_URL: str = ""
     
     model_config = SettingsConfigDict(env_file=".env")
 settings = Settings() 
