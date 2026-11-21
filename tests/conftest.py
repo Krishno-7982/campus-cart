@@ -7,6 +7,7 @@ from app.config import settings
 from app.db import Base, get_db
 from app.models import Category
 from main import app
+from app.models import User
 
 assert "test" in settings.TEST_DATABASE_URL, "TEST_DATABASE_URL must point to  a test database"
 
@@ -41,3 +42,20 @@ def client(monkeypatch):
     monkeypatch.setattr(settings, "ALLOWED_EMAIL_DOMAIN", "")
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+
+@pytest.fixture
+def make_user_token(client):
+    def _make(email="seller@example.com"):
+        client.post("/user/register", json={
+            "name": "Seller", "email": email, "password": "password123",
+        })
+        db = TestSession()
+        db.query(User).filter(User.email == email).update({"is_verified": True})
+        db.commit()
+        db.close()
+        r = client.post("/user/login", json={"email": email, "password": "password123"})
+        return r.json()["access_token"]
+    return _make
+
