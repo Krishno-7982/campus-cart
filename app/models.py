@@ -2,7 +2,7 @@ import enum
 from datetime import datetime, timezone
 
 from sqlalchemy import (
-    Column, Integer, String, Text, Enum, DateTime, ForeignKey, Boolean
+    Column, Integer, String, Text, Enum, DateTime, ForeignKey, Boolean, UniqueConstraint
 )
 from sqlalchemy.orm import relationship
 
@@ -86,4 +86,15 @@ class ListingImage(Base):
 
     listing = relationship("Listing", back_populates="images")
 
+class Report(Base):
+    __tablename__ = "reports"
+    __table_args__ = (
+        UniqueConstraint("listing_id", "reporter_id", name="uq_report_listing_reporter"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    listing_id = Column(Integer, ForeignKey("listings.id", ondelete="CASCADE"), nullable=False, index=True)
+    reporter_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    reason = Column(String(300), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
 
