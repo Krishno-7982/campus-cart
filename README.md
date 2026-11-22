@@ -1,22 +1,209 @@
 # Campus Cart
 
-Campus Cart is a Python application. Application code lives in `main.py` and
-the `app/` package.
+A marketplace where NIT Meghalaya students can buy and sell used items within their campus community. Built with FastAPI and PostgreSQL.
 
-## Setup
+## Features
 
-Create and activate a virtual environment:
+- Register and log in with JWT authentication (passwords hashed with Argon2)
+- Email verification with a signed, expiring link; only verified students can post listings
+- Optional college-email restriction (set `ALLOWED_EMAIL_DOMAIN`)
+- Create, edit, delete and mark listings as sold, with ownership checks (only the seller can modify a listing)
+- Image upload (JPEG, PNG, WebP, max 5 MB each, max 5 per listing)
+- Browse with search, category, price and condition filters, plus pagination
+- Report suspicious listings (one report per user per listing)
+- Rate limiting on register and login
+- Database migrations with Alembic
+- Automated tests with pytest
 
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
+## Tech stack
+
+| Technology | Purpose |
+|---|---|
+| FastAPI | REST API framework |
+| PostgreSQL | Database |
+| SQLAlchemy | ORM |
+| Alembic | Database migrations |
+| PyJWT, pwdlib | Authentication and password hashing |
+| fastapi-mail | Verification emails |
+| SlowAPI | Rate limiting |
+| pytest | Automated tests |
+
+## Project structure
+
+```text
+campus-cart/
+├── app/            # config, db, models, auth helper, mail, limiter, storage, seed
+├── user/           # routers, controller, dtos
+├── listing/        # routers, controller, dtos
+├── alembic/        # database migrations
+├── tests/          # pytest tests
+├── uploads/        # uploaded images (git-ignored)
+├── main.py
+├── alembic.ini
+├── pytest.ini
+├── requirements.txt
+└── .env.example
 ```
 
-Install the project's dependencies:
+## Getting started
 
-```powershell
-python -m pip install -r requirements.txt
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Krishno-7982/campus-cart.git
+cd campus-cart
 ```
 
-Add runtime dependencies to `requirements.txt` as the application is
-implemented.
+### 2. Create and activate a virtual environment
+
+```bash
+python -m venv env
+```
+
+Windows (PowerShell):
+
+```powershell
+./env/Scripts/activate
+```
+
+Linux/macOS:
+
+```bash
+source env/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Create the database
+
+```sql
+CREATE DATABASE campus_cart;
+```
+
+### 5. Configure environment variables
+
+Copy the example file and fill in your own values:
+
+```bash
+copy .env.example .env      # Windows
+cp .env.example .env        # Linux/macOS
+```
+
+Notes:
+
+- Generate a `SECRET_KEY` with:
+  `python -c "import secrets; print(secrets.token_hex(32))"`
+- `MAIL_PASSWORD` must be a Gmail **App Password** (requires 2-Step Verification), not your normal password.
+- Leave `ALLOWED_EMAIL_DOMAIN` empty during development. Set it to your college domain (for example `nitm.ac.in`) to restrict signups.
+- Real environment variables override values in `.env`.
+
+### 6. Create the tables
+
+The app creates its tables on startup. Run the server once, then stop it with `Ctrl+C`:
+
+```bash
+uvicorn main:app --reload
+```
+
+Then tell Alembic the database is up to date:
+
+```bash
+alembic stamp head
+```
+
+For future schema changes, use:
+
+```bash
+alembic revision --autogenerate -m "describe the change"
+alembic upgrade head
+```
+
+Always read the generated migration file before applying it.
+
+### 7. Start the server
+
+```bash
+uvicorn main:app --reload
+```
+
+- API: http://127.0.0.1:8000
+- Swagger UI: http://127.0.0.1:8000/docs
+
+To call protected routes in Swagger, log in with `POST /user/login`, click **Authorize**, and paste the `access_token`.
+
+## Running the tests
+
+1. Create a separate test database:
+
+   ```sql
+   CREATE DATABASE campus_cart_test;
+   ```
+
+2. Set `TEST_DATABASE_URL` in `.env`. The URL must contain the word `test`; the tests refuse to run otherwise, so your real data is never wiped.
+
+3. Run:
+
+   ```bash
+   pytest -v
+   ```
+
+The tests use the test database, fake the email sender, and disable rate limiting.
+
+## API overview
+
+| Method | Endpoint | Description | Login required |
+|---|---|---|---|
+| POST | `/user/register` | Register and receive a verification email (3/min) | No |
+| GET | `/user/verify?token=...` | Verify email address | No |
+| POST | `/user/login` | Log in and receive a JWT (5/min) | No |
+| GET | `/user/me` | Current user's profile | Yes |
+| GET | `/categories/` | List categories | Yes |
+| GET | `/listings/` | Browse available listings. Query params: `q`, `category_id`, `min_price`, `max_price`, `condition`, `skip`, `limit` | No |
+| GET | `/listings/me` | Your own listings, including sold ones | Yes |
+| GET | `/listings/{id}` | One listing | No |
+| POST | `/listings/` | Create a listing (verified users only) | Yes |
+| PATCH | `/listings/{id}` | Edit your listing | Yes |
+| PATCH | `/listings/{id}/sold` | Mark your listing as sold | Yes |
+| DELETE | `/listings/{id}` | Delete your listing | Yes |
+| POST | `/listings/{id}/images` | Upload an image (max 5 per listing) | Yes |
+| POST | `/listings/{id}/report` | Report a listing | Yes |
+
+Uploaded images are served from `/uploads/<filename>`.
+
+
+## Screenshots
+
+### API documentation
+![API docs](docs/swagger.png)
+
+### Verification email
+![Verification email](docs/verification-email.png)
+
+### Browse listings
+![Schemas](docs/schemas.png)
+
+## Security
+
+- Passwords are hashed with Argon2; hashes are never returned by the API.
+- JWTs carry a `purpose` claim, so a verification token cannot be used to log in and vice versa.
+- Ownership checks return 403 when a user modifies someone else's listing.
+- Uploads are validated by type and size and saved under random filenames.
+- Rate limiting on register and login.
+- Secrets live in `.env`, which is git-ignored.
+
+## Roadmap
+
+- Frontend (HTML, CSS, JavaScript)
+- Real-time buyer-seller chat with WebSockets
+- Price suggestion using machine learning
+- Recommendations for similar items
+- Baseline Alembic migration so a fresh database can be set up with `alembic upgrade head` alone
+- Cloudinary for image storage and deployment
+
+## Author
+
+Built by Krishno Das as a student project for the NIT Meghalaya community.
