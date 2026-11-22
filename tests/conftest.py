@@ -2,7 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-
+from app.limiter import limiter
 from app.config import settings
 from app.db import Base, get_db
 from app.models import Category
@@ -38,6 +38,7 @@ def client(monkeypatch):
     async def fake_send_email(*args, **kwargs):
         pass
 
+    monkeypatch.setattr(limiter, "enabled", False)
     monkeypatch.setattr("user.routers.send_email", fake_send_email)
     monkeypatch.setattr(settings, "ALLOWED_EMAIL_DOMAIN", "")
     yield TestClient(app)

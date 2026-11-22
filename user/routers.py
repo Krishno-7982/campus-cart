@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status, BackgroundTasks
+from fastapi import APIRouter, Depends, status, BackgroundTasks, Request
 from sqlalchemy.orm import Session
 from app.config import settings
 from app.mail import send_email
@@ -6,6 +6,8 @@ from app.db import get_db
 from app.helpers import is_authenticated
 from user import controller
 from user.dtos import UserSchema, UserResponseSchema, LoginSchema
+from app.limiter import limiter
+
 
 user_routes = APIRouter(prefix="/user", tags=["user"])
 
@@ -14,7 +16,9 @@ user_routes = APIRouter(prefix="/user", tags=["user"])
 
 @user_routes.post("/register", response_model=UserResponseSchema,
                   status_code=status.HTTP_201_CREATED)
+@limiter.limit("3/minute")
 def create_user(
+    request: Request,
     body: UserSchema,
     bg_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
@@ -27,7 +31,8 @@ def create_user(
 
 
 @user_routes.post("/login")
-def login(body: LoginSchema, db: Session = Depends(get_db)):
+@limiter.limit("5/minute")
+def login(request: Request, body: LoginSchema, db: Session = Depends(get_db)):
     return controller.login_user(body, db)
 
 @user_routes.get("/me", response_model=UserResponseSchema)
