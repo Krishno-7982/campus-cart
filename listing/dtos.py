@@ -57,3 +57,6 @@ class ListingUpdate(BaseModel):
     age_months: int | None = Field(default=None, ge=0)
 
 
+
+class ReportCreate(BaseModel):
+    reason: str = Field(min_length=3, max_length=300)

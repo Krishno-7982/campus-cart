@@ -4,7 +4,7 @@ from listing.dtos import CategoryOut, ListingOut, ListingCreate, ListingUpdate
 from app.db import get_db
 from app.helpers import is_authenticated
 from app.models import Condition, Listing
-
+from listing.dtos import ReportCreate
 from listing import controller
 
 category_routes = APIRouter(prefix="/categories", tags=["category"])
@@ -98,3 +98,12 @@ def upload_image(
     db: Session = Depends(get_db),
 ):
     return controller.add_listing_image(listing_id, file, current_user, db)
+
+@listing_routes.post("/{listing_id}/report", status_code=status.HTTP_201_CREATED)
+def report(
+    listing_id: int,
+    body: ReportCreate,
+    current_user = Depends(is_authenticated),
+    db: Session = Depends(get_db),
+):
+    return controller.report_listing(listing_id, body, current_user, db)

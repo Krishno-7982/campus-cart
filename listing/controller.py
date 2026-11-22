@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from app.models import Category, Condition, Listing, User, Status
-from listing.dtos import ListingCreate, ListingUpdate
+from app.models import Category, Condition, Listing, User, Status, Report
+from listing.dtos import ListingCreate, ListingUpdate, ReportCreate
 
 from fastapi import HTTPException, status, UploadFile
 from app.models import ListingImage
@@ -173,3 +173,33 @@ def add_listing_image(listing_id: int, file: UploadFile, current_user: User, db:
     db.commit()
     db.refresh(listing)
     return listing
+
+
+def report_listing(listing_id: int, body: ReportCreate, current_user: User, db: Session):
+    listing = db.query(Listing).filter(Listing.id == listing_id).first()
+    if not listing:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Listing not found.",
+        )
+
+    if listing.seller_id == current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You can't report your own listing.",
+        )
+
+    already = (
+        db.query(Report)
+        .filter(Report.listing_id == listing_id, Report.reporter_id == current_user.id)
+        .first()
+    )
+    if already:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="You already reported this listing.",
+        )
+
+    db.add(Report(listing_id=listing.id, reporter_id=current_user.id, reason=body.reason))
+    db.commit()
+    return {"message": "Report submitted"}
