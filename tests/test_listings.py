@@ -78,3 +78,23 @@ def test_other_user_cannot_delete(client, make_user_token):
 
     still_there = client.get(f"/listings/{listing_id}")
     assert still_there.status_code == 200
+
+
+def test_report_rules(client, make_user_token):
+    token_a = make_user_token("a@example.com")
+    token_b = make_user_token("b@example.com")
+
+    created = client.post("/listings/", json=LISTING, headers=auth(token_a))
+    listing_id = created.json()["id"]
+
+    own = client.post(f"/listings/{listing_id}/report",
+                      json={"reason": "testing"}, headers=auth(token_a))
+    assert own.status_code == 400
+
+    first = client.post(f"/listings/{listing_id}/report",
+                        json={"reason": "looks like a scam"}, headers=auth(token_b))
+    assert first.status_code == 201
+
+    second = client.post(f"/listings/{listing_id}/report",
+                         json={"reason": "looks like a scam"}, headers=auth(token_b))
+    assert second.status_code == 409
