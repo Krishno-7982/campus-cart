@@ -80,6 +80,11 @@ function updateNav() {
         loginLink.textContent = "Login";
         loginLink.href = "login.html";
         nav.appendChild(loginLink);
+        
+        const registerLink = document.createElement("a");
+        registerLink.textContent = "Register";
+        registerLink.href = "register.html";
+        nav.appendChild(registerLink);
     }
 }
 updateNav();
