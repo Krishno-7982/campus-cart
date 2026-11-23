@@ -183,7 +183,7 @@ Uploaded images are served from `/uploads/<filename>`.
 ### Verification email
 ![Verification email](docs/verification-email.png)
 
-### Browse listings
+### Schemas
 ![Schemas](docs/schemas.png)
 
 ## Security

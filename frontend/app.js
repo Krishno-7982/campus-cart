@@ -1,0 +1,56 @@
+const API = "http://127.0.0.1:8000";
+
+async function loadCategories() {
+    const response = await fetch(API + "/categories/");
+    const categories = await response.json();
+
+    const select = document.getElementById("category");
+    for (const category of categories) {
+        const option = document.createElement("option");
+        option.value = category.id;
+        option.textContent = category.name;
+        select.appendChild(option);
+    }
+}
+
+async function loadListing() {
+    const params = new URLSearchParams();
+
+    const q = document.getElementById("search").value.trim();
+    const categoryId = document.getElementById("category").value;
+
+    if (q) params.set("q", q);
+    if (categoryId) params.set("category_id", categoryId);
+
+    const response = await fetch(API + "/listings/?" + params.toString());
+    const data = await response.json();
+    renderListing(data);
+}
+
+function renderListing(listings) {
+    const container = document.getElementById("listings");
+    container.innerHTML = "";
+
+    for (const item of listings) {
+        const imageUrl = item.images.length > 0 ? API + item.images[0].image_url : "";
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+            ${imageUrl ? `<img src="${imageUrl}" alt="${item.title}">` : ""}
+            <h3>${item.title}</h3>
+            <p>₹${item.price}</p>
+            <p>${item.category.name}</p>
+            <p>${item.seller.hostel || "Day Scholar"}</p>
+        `;
+        container.appendChild(card);
+    }
+}
+
+document.getElementById("searchBtn").addEventListener("click", loadListing);
+document.getElementById("search").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") loadListing();
+});
+
+loadCategories();
+loadListing();

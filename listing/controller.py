@@ -8,7 +8,7 @@ from app.models import ListingImage
 from app.storage import save_image
 
 
-def get_categories(current_user, db: Session):
+def get_categories(db: Session):
     return db.query(Category).all()
 
 
