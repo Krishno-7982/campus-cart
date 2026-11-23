@@ -143,3 +143,21 @@ main {
 }
 
 #error { color: #d93025; min-height: 1.2em; margin: 0; }
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+nav a, nav button {
+  color: white;
+  background: none;
+  border: 1px solid white;
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  margin-left: 0.5rem;
+  text-decoration: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+}

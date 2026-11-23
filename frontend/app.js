@@ -34,7 +34,7 @@ function renderListing(listings) {
         container.innerHTML = "<p>No listings found.</p>";
         return;
     }
-    
+
     for (const item of listings) {
         const imageUrl = item.images.length > 0 ? API + item.images[0].image_url : "";
 
@@ -56,5 +56,32 @@ document.getElementById("search").addEventListener("keydown", (e) => {
     if (e.key === "Enter") loadListing();
 });
 
+
+
+function updateNav() {
+    const nav = document.getElementById("nav");
+    const token = localStorage.getItem("token");
+
+    nav.innerHTML = "";
+
+    if (token) {
+        const logoutBtn = document.createElement("button");
+        logoutBtn.textContent = "Logout";
+        logoutBtn.classList.add("logout-btn");
+
+        logoutBtn.addEventListener("click", () => {
+            localStorage.removeItem("token");
+            window.location.reload();
+        });
+
+        nav.appendChild(logoutBtn);
+    } else {
+        const loginLink = document.createElement("a");
+        loginLink.textContent = "Login";
+        loginLink.href = "login.html";
+        nav.appendChild(loginLink);
+    }
+}
+updateNav();
 loadCategories();
 loadListing();
