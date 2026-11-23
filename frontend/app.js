@@ -30,7 +30,11 @@ async function loadListing() {
 function renderListing(listings) {
     const container = document.getElementById("listings");
     container.innerHTML = "";
-
+    if (listings.length === 0) {
+        container.innerHTML = "<p>No listings found.</p>";
+        return;
+    }
+    
     for (const item of listings) {
         const imageUrl = item.images.length > 0 ? API + item.images[0].image_url : "";
 
