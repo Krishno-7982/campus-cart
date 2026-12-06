@@ -163,3 +163,11 @@ nav a, nav button {
 }
 
 #success { color: #188038; margin: 0; }
+.auth-box textarea,
+.auth-box select {
+  padding: 0.6rem 0.75rem;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-family: inherit;
+}

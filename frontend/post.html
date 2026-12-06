@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post a listing - Campus Cart</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Campus Cart</h1>
+        <nav id="nav"></nav>
+    </header>
+
+    <main>
+        <div class="auth-box">
+            <h2>Post a listing</h2>
+            <input id="title" type="text" placeholder="Title">
+            <textarea id="description" placeholder="Description" rows="4"></textarea>
+            <input id="price" type="number" min="1" placeholder="Price (₹)">
+            <select id="category">
+                <option value="">Select category</option>
+            </select>
+            <select id="condition">
+                <option value="">Select condition</option>
+                <option value="new">New</option>
+                <option value="like_new">Like new</option>
+                <option value="good">Good</option>
+                <option value="fair">Fair</option>
+            </select>
+            <input id="originalPrice" type="number" min="1" placeholder="Original price (optional)">
+            <input id="ageMonths" type="number" min="0" placeholder="Age in months (optional)">
+            <button id="postBtn">Post listing</button>
+            <p id="error"></p>
+            <p id="success"></p>
+        </div>
+    </main>
+
+    
+    <script src="post.js"></script>
+</body>
+</html>

@@ -65,6 +65,12 @@ function updateNav() {
     nav.innerHTML = "";
 
     if (token) {
+        const postLink = document.createElement("a");
+        postLink.textContent = "Post listing";
+        postLink.href = "post.html";
+        nav.appendChild(postLink);
+
+        
         const logoutBtn = document.createElement("button");
         logoutBtn.textContent = "Logout";
         logoutBtn.classList.add("logout-btn");
