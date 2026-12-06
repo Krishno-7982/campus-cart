@@ -1,4 +1,3 @@
-
 /* ---------- Base ---------- */
 * {
   box-sizing: border-box;
@@ -13,6 +12,9 @@ body {
 
 /* ---------- Header ---------- */
 header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
   background: #1a73e8;
   color: white;
   padding: 1rem 1.5rem;
@@ -22,6 +24,67 @@ header {
 header h1 {
   margin: 0;
   font-size: 1.5rem;
+}
+
+#menuBtn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.6rem;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* ---------- Slide-out menu ---------- */
+#nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 240px;
+  background: white;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+  z-index: 20;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.2);
+}
+
+#nav.open {
+  transform: translateX(0);
+}
+
+#nav a,
+#nav button {
+  color: #222;
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 0.7rem;
+  font-size: 1rem;
+  border-radius: 6px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#nav a:hover,
+#nav button:hover {
+  background: #eef3fd;
+}
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: none;
+  z-index: 10;
+}
+
+#overlay.show {
+  display: block;
 }
 
 /* ---------- Layout ---------- */
@@ -34,9 +97,9 @@ main {
 /* Cards reflow automatically: 1 column on phones, more on larger screens */
 #listings {
   display: grid;
-  
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 1rem;
+  align-items: start;
 }
 
 /* ---------- Listing card ---------- */
@@ -67,6 +130,12 @@ main {
   font-size: 1.05rem;
 }
 
+/* Links inside cards (for the detail page) look like normal text */
+.card a {
+  color: inherit;
+  text-decoration: none;
+}
+
 .card p {
   margin: 0.2rem 0;
   font-size: 0.9rem;
@@ -80,7 +149,7 @@ main {
   color: #188038;
 }
 
-/* ---------- Search and filter bar (for the next step) ---------- */
+/* ---------- Search and filter bar ---------- */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -113,6 +182,7 @@ main {
   background: #1558b0;
 }
 
+/* ---------- Forms (login, register, post) ---------- */
 .auth-box {
   max-width: 360px;
   margin: 2rem auto;
@@ -125,14 +195,19 @@ main {
   gap: 0.75rem;
 }
 
-.auth-box h2 { margin: 0; }
+.auth-box h2 {
+  margin: 0;
+}
 
 .auth-box input,
-.auth-box button {
+.auth-box button,
+.auth-box textarea,
+.auth-box select {
   padding: 0.6rem 0.75rem;
   font-size: 1rem;
   border: 1px solid #ccc;
   border-radius: 6px;
+  font-family: inherit;
 }
 
 .auth-box button {
@@ -142,32 +217,13 @@ main {
   cursor: pointer;
 }
 
-#error { color: #d93025; min-height: 1.2em; margin: 0; }
-
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+#error {
+  color: #d93025;
+  min-height: 1.2em;
+  margin: 0;
 }
 
-nav a, nav button {
-  color: white;
-  background: none;
-  border: 1px solid white;
-  border-radius: 6px;
-  padding: 0.4rem 0.8rem;
-  margin-left: 0.5rem;
-  text-decoration: none;
-  cursor: pointer;
-  font-size: 0.9rem;
-}
-
-#success { color: #188038; margin: 0; }
-.auth-box textarea,
-.auth-box select {
-  padding: 0.6rem 0.75rem;
-  font-size: 1rem;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  font-family: inherit;
+#success {
+  color: #188038;
+  margin: 0;
 }

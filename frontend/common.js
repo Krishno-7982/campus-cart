@@ -1,5 +1,11 @@
 const API = "http://127.0.0.1:8000";
 
+function addLink(nav, text, href) {
+    const a = document.createElement("a");
+    a.textContent = text;
+    a.href = href;
+    nav.appendChild(a);
+}
 
 function updateNav() {
     const nav = document.getElementById("nav");
@@ -7,33 +13,49 @@ function updateNav() {
 
     nav.innerHTML = "";
 
-    if (token) {
-        const postLink = document.createElement("a");
-        postLink.textContent = "Post listing";
-        postLink.href = "post.html";
-        nav.appendChild(postLink);
+    addLink(nav, "Home", "index.html");
 
+    if (token) {
+        addLink(nav, "Post listing", "post.html");
+        addLink(nav, "My listings", "mylistings.html");
 
         const logoutBtn = document.createElement("button");
         logoutBtn.textContent = "Logout";
-        logoutBtn.classList.add("logout-btn");
-
         logoutBtn.addEventListener("click", () => {
             localStorage.removeItem("token");
-            window.location.reload();
+            window.location.href = "index.html";
         });
-
         nav.appendChild(logoutBtn);
     } else {
-        const loginLink = document.createElement("a");
-        loginLink.textContent = "Login";
-        loginLink.href = "login.html";
-        nav.appendChild(loginLink);
-        
-        const registerLink = document.createElement("a");
-        registerLink.textContent = "Register";
-        registerLink.href = "register.html";
-        nav.appendChild(registerLink);
+        addLink(nav, "Login", "login.html");
+        addLink(nav, "Register", "register.html");
     }
 }
+
+
+function setupMenu() {
+    const header = document.querySelector("header");
+    const nav = document.getElementById("nav");
+
+    const menuBtn = document.createElement("button");
+    menuBtn.id = "menuBtn";
+    menuBtn.textContent = "☰";
+    header.prepend(menuBtn);
+
+    const overlay = document.createElement("div");
+    overlay.id = "overlay";
+    document.body.appendChild(overlay);
+
+    function toggle(open) {
+        nav.classList.toggle("open", open);
+        overlay.classList.toggle("show", open);
+    }
+
+    menuBtn.addEventListener("click", () => toggle(true));
+    overlay.addEventListener("click", () => toggle(false));
+}
+
+
+updateNav();
+setupMenu();
 updateNav();
