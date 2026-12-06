@@ -60,8 +60,31 @@ document.getElementById("postBtn").addEventListener("click", async () => {
         const data = await response.json();
 
         if (response.ok) {
-            successBox.textContent = "Listing posted!";
-            
+            const files = Array.from(document.getElementById("images").files).slice(0, 5);
+            const failed = [];
+
+            for (const file of files) {
+                const formData = new FormData();
+                formData.append("file", file);
+
+                const imgResponse = await fetch(API + `/listings/${data.id}/images`, {
+                    method: "POST",
+                    headers: { "Authorization": "Bearer " + token },
+                    body: formData,
+                });
+
+                if (!imgResponse.ok) {
+                    const imgData = await imgResponse.json();
+                    failed.push(`${file.name}: ${imgData.detail || "upload failed"}`);
+                }
+            }
+
+            if (failed.length === 0) {
+                successBox.textContent = "Listing posted!";
+            } else {
+                successBox.textContent = "Listing posted, but some images failed.";
+                errorBox.textContent = failed.join(" | ");
+            }
         } else if (response.status === 401) {
             localStorage.removeItem("token");
             window.location.href = "login.html";
@@ -90,7 +113,7 @@ function updateNav() {
         postLink.href = "post.html";
         nav.appendChild(postLink);
 
-        
+
         const logoutBtn = document.createElement("button");
         logoutBtn.textContent = "Logout";
         logoutBtn.classList.add("logout-btn");
