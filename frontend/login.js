@@ -1,4 +1,4 @@
-const API = "http://127.0.0.1:8000";
+
 
 const loginBtn = document.getElementById("loginBtn");
 const errorBox = document.getElementById("error");
