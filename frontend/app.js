@@ -27,30 +27,40 @@ async function loadListing() {
     renderListing(data);
 }
 
+function addText(parent, tag, text) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    parent.appendChild(el);
+}
+
 function renderListing(listings) {
     const container = document.getElementById("listings");
     container.innerHTML = "";
+
     if (listings.length === 0) {
-        container.innerHTML = "<p>No listings found.</p>";
+        addText(container, "p", "No listings found.");
         return;
     }
 
     for (const item of listings) {
-        const imageUrl = item.images.length > 0 ? API + item.images[0].image_url : "";
-
         const card = document.createElement("div");
         card.className = "card";
-        card.innerHTML = `
-            ${imageUrl ? `<img src="${imageUrl}" alt="${item.title}">` : ""}
-            <h3>${item.title}</h3>
-            <p>₹${item.price}</p>
-            <p>${item.category.name}</p>
-            <p>${item.seller.hostel || "Day Scholar"}</p>
-        `;
+
+        if (item.images.length > 0) {
+            const img = document.createElement("img");
+            img.src = API + item.images[0].image_url;
+            img.alt = item.title;
+            card.appendChild(img);
+        }
+
+        addText(card, "h3", item.title);
+        addText(card, "p", "₹" + item.price);
+        addText(card, "p", item.category.name);
+        addText(card, "p", item.seller.hostel || "Day Scholar");
+
         container.appendChild(card);
     }
 }
-
 document.getElementById("searchBtn").addEventListener("click", loadListing);
 document.getElementById("search").addEventListener("keydown", (e) => {
     if (e.key === "Enter") loadListing();
@@ -70,7 +80,7 @@ function updateNav() {
         postLink.href = "post.html";
         nav.appendChild(postLink);
 
-        
+
         const logoutBtn = document.createElement("button");
         logoutBtn.textContent = "Logout";
         logoutBtn.classList.add("logout-btn");
