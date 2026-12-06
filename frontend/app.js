@@ -43,8 +43,9 @@ function renderListing(listings) {
     }
 
     for (const item of listings) {
-        const card = document.createElement("div");
+        const card = document.createElement("a");
         card.className = "card";
+        card.href = "listing.html?id=" + item.id;
 
         if (item.images.length > 0) {
             const img = document.createElement("img");
@@ -61,6 +62,7 @@ function renderListing(listings) {
         container.appendChild(card);
     }
 }
+
 document.getElementById("searchBtn").addEventListener("click", loadListing);
 document.getElementById("search").addEventListener("keydown", (e) => {
     if (e.key === "Enter") loadListing();

@@ -131,11 +131,12 @@ main {
 }
 
 /* Links inside cards (for the detail page) look like normal text */
-.card a {
+a.card {
+  display: block;
   color: inherit;
   text-decoration: none;
+  cursor: pointer;
 }
-
 .card p {
   margin: 0.2rem 0;
   font-size: 0.9rem;
