@@ -99,7 +99,7 @@ main {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 1rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 /* ---------- Listing card ---------- */
@@ -265,4 +265,16 @@ a.card {
 .card a {
   color: inherit;
   text-decoration: none;
+}
+
+.no-photo {
+  height: 150px;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+  background: #e8eaed;
+  color: #80868b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
 }

@@ -31,9 +31,10 @@ async function loadMine() {
 
         const data = await response.json();
         renderMine(data);
-    } catch (error) {
-        msg.textContent = "Cannot reach the server. Is the backend running?";
-    }
+    }catch (error) {
+    console.error(error);
+    msg.textContent = "Something went wrong while loading your listings.";
+}
 }
 
 async function markSold(id) {
@@ -82,6 +83,11 @@ function renderMine(listings) {
             img.src = API + item.images[0].image_url;
             img.alt = item.title;
             card.appendChild(img);
+        }else{
+            const div = document.createElement("div");
+            div.className = "no-photo";
+            div.textContent = "No Photo";
+            card.appendChild(div);
         }
 
         const link = document.createElement("a");

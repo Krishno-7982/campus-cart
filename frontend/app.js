@@ -52,6 +52,11 @@ function renderListing(listings) {
             img.src = API + item.images[0].image_url;
             img.alt = item.title;
             card.appendChild(img);
+        }else{
+            const div = document.createElement("div");
+            div.className = "no-photo";
+            div.textContent = "No Photo";
+            card.appendChild(div);
         }
 
         addText(card, "h3", item.title);
