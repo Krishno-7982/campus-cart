@@ -228,3 +228,41 @@ a.card {
   color: #188038;
   margin: 0;
 }
+
+.card .actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.card .actions button {
+  flex: 1;
+  padding: 0.45rem;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.btn-sold { background: #188038; }
+.btn-delete { background: #d93025; }
+
+.sold-tag {
+  display: inline-block;
+  background: #d93025;
+  color: white;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+
+.card p.price {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #188038;
+}
+.card a {
+  color: inherit;
+  text-decoration: none;
+}
