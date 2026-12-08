@@ -32,7 +32,14 @@
             </select>
             <input id="originalPrice" type="number" min="1" placeholder="Original price (optional)">
             <input id="ageMonths" type="number" min="0" placeholder="Age in months (optional)">
-            <input id="images" type="file" accept="image/png, image/jpeg, image/webp" multiple>
+            <label for="images" id="dropzone" class="dropzone">
+                <span class="dz-icon">📷</span>
+                <strong>Click to upload photos</strong>
+                <span>or drag and drop</span>
+                <small>(Up to 5 images, 5 MB each)</small>
+                </label>
+                <input id="images" type="file" accept="image/png, image/jpeg, image/webp" multiple hidden>
+                <div id="previews" class="previews"></div>
             <button id="postBtn">Post listing</button>
             <p id="error"></p>
             <p id="success"></p>
