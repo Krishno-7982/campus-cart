@@ -437,6 +437,55 @@ a.card {
   font-size: 0.9rem;
   color: #444;
 }
+/* ---------- Hero banner ---------- */
+.hero {
+  background: linear-gradient(135deg, var(--primary-soft), #f5f3ff);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.hero h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.6rem;
+  color: var(--primary);
+}
+
+.hero p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* ---------- Category chips ---------- */
+.chips {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.chip {
+  flex: 0 0 auto;
+  padding: 0.4rem 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  background: white;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--primary);
+}
+
+.chip.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
 
 /* ---------- Phones ---------- */
 @media (max-width: 600px) {

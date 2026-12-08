@@ -1,26 +1,42 @@
 
+let selectedCategoryId = "";
+let categories = [];
+
+function makeChip(container, id, label) {
+    const chip = document.createElement("button");
+    chip.className = "chip" + (String(id) === String(selectedCategoryId) ? " active" : "");
+    chip.textContent = label;
+    chip.addEventListener("click", () => {
+        selectedCategoryId = id;
+        renderChips();
+        loadListing();
+    });
+    container.appendChild(chip);
+}
+
+function renderChips() {
+    const container = document.getElementById("chips");
+    container.innerHTML = "";
+
+    makeChip(container, "", "All");
+    for (const category of categories) {
+        makeChip(container, category.id, category.name);
+    }
+}
 
 async function loadCategories() {
     const response = await fetch(API + "/categories/");
-    const categories = await response.json();
-
-    const select = document.getElementById("category");
-    for (const category of categories) {
-        const option = document.createElement("option");
-        option.value = category.id;
-        option.textContent = category.name;
-        select.appendChild(option);
-    }
+    categories = await response.json();
+    renderChips();
 }
 
 async function loadListing() {
     const params = new URLSearchParams();
 
     const q = document.getElementById("search").value.trim();
-    const categoryId = document.getElementById("category").value;
 
     if (q) params.set("q", q);
-    if (categoryId) params.set("category_id", categoryId);
+    if (selectedCategoryId) params.set("category_id", selectedCategoryId);
 
     const response = await fetch(API + "/listings/?" + params.toString());
     const data = await response.json();
