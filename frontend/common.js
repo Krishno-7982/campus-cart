@@ -9,7 +9,8 @@ function addLink(nav, text, href) {
 
 function updateNav() {
     const nav = document.getElementById("nav");
-    const token = localStorage.getItem("token");
+    const saved = localStorage.getItem("token");
+    const token = saved && tokenIsValid(saved) ? saved : null;
 
     nav.innerHTML = "";
 
@@ -55,7 +56,14 @@ function setupMenu() {
     overlay.addEventListener("click", () => toggle(false));
 }
 
+function tokenIsValid(token) {
+    try {
+        const payload = JSON.parse(atob(token.split(".")[1]));
+        return payload.exp * 1000 > Date.now();
+    } catch (e) {
+        return false;
+    }
+}
 
-updateNav();
 setupMenu();
 updateNav();

@@ -4,6 +4,14 @@ const registerBtn = document.getElementById("registerBtn");
 const errorBox = document.getElementById("error");
 const successBox = document.getElementById("success");
 
+const savedToken = localStorage.getItem("token");
+if (savedToken && tokenIsValid(savedToken)) {
+    window.location.href = "index.html";
+} else if (savedToken) {
+    localStorage.removeItem("token");  
+}
+
+
 registerBtn.addEventListener("click", async () => {
     errorBox.textContent = "";
     successBox.textContent = "";

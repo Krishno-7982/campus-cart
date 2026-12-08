@@ -1,7 +1,14 @@
 
-
 const loginBtn = document.getElementById("loginBtn");
 const errorBox = document.getElementById("error");
+
+const savedToken = localStorage.getItem("token");
+if (savedToken && tokenIsValid(savedToken)) {
+    window.location.href = "index.html";
+} else if (savedToken) {
+    localStorage.removeItem("token");  
+}
+
 
 loginBtn.addEventListener("click", async () => {
     errorBox.textContent = "";
