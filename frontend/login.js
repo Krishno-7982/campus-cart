@@ -26,7 +26,8 @@ loginBtn.addEventListener("click", async () => {
 
         if (response.ok) {
             localStorage.setItem("token", data.access_token);
-            window.location.href = "index.html";
+            const next = new URLSearchParams(window.location.search).get("next");
+            window.location.href = next && next.startsWith("/") ? next : "index.html";
         } else {
             errorBox.textContent =
                 typeof data.detail === "string" ? data.detail : (data.error || "Login failed");
