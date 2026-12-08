@@ -9,8 +9,11 @@ A marketplace where NIT Meghalaya students can buy and sell used items within th
 - Optional college-email restriction (set `ALLOWED_EMAIL_DOMAIN`)
 - Create, edit, delete and mark listings as sold, with ownership checks (only the seller can modify a listing)
 - Image upload (JPEG, PNG, WebP, max 5 MB each, max 5 per listing)
+- Drag-and-drop photo uploads with image previews on the post listing form
 - Browse with search, category, price and condition filters, plus pagination
-- Report suspicious listings (one report per user per listing)
+- Frontend pages for browsing listings, viewing listing details, registering, logging in, posting listings and managing your listings
+- Report suspicious listings from the listing detail page (one report per user per listing)
+- Contact sellers of available listings through WhatsApp
 - Rate limiting on register and login
 - Database migrations with Alembic
 - Automated tests with pytest
@@ -174,17 +177,34 @@ The tests use the test database, fake the email sender, and disable rate limitin
 
 Uploaded images are served from `/uploads/<filename>`.
 
+## Frontend
+
+1. Make sure the backend is configured as described above, then start it from the project root:
+
+   ```bash
+   uvicorn main:app --reload
+   ```
+
+2. In VS Code, open `frontend/index.html` and use **Open with Live Server**. Keep the backend running in its terminal while you browse the frontend.
+
+3. The frontend API base address is configured by the `API` constant in `frontend/common.js`. Update it if your backend is running at a different address.
 
 ## Screenshots
 
+### Home page
+![Home page](docs/home.png)
+
+### Post listing with photo previews
+![Post listing form with photo previews](docs/posting.png)
+
+### My listings
+![My listings](docs/userListing.png)
+
+### Open sidebar
+![Open sidebar](docs/sidebar.png)
+
 ### API documentation
 ![API docs](docs/swagger.png)
-
-### Verification email
-![Verification email](docs/verification-email.png)
-
-### Schemas
-![Schemas](docs/schemas.png)
 
 ## Security
 
@@ -197,7 +217,6 @@ Uploaded images are served from `/uploads/<filename>`.
 
 ## Roadmap
 
-- Frontend (HTML, CSS, JavaScript)
 - Real-time buyer-seller chat with WebSockets
 - Price suggestion using machine learning
 - Recommendations for similar items
