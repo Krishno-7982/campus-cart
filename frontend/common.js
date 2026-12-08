@@ -1,9 +1,14 @@
 const API = "http://127.0.0.1:8000";
 
-function addLink(nav, text, href) {
+function addLink(nav, icon, text, href) {
     const a = document.createElement("a");
-    a.textContent = text;
+    a.textContent = icon + "  " + text;
     a.href = href;
+
+    const current = window.location.pathname.split("/").pop() || "index.html";
+    if (href === current) {
+        a.classList.add("active");
+    }
     nav.appendChild(a);
 }
 
@@ -14,22 +19,29 @@ function updateNav() {
 
     nav.innerHTML = "";
 
-    addLink(nav, "Home", "index.html");
+    const brand = document.createElement("div");
+    brand.className = "nav-brand";
+    brand.textContent = "🛒 Campus Cart";
+    nav.appendChild(brand);
+
+    addLink(nav, "🏠", "Home", "index.html");
+    
 
     if (token) {
-        addLink(nav, "Post listing", "post.html");
-        addLink(nav, "My listings", "mylistings.html");
+        addLink(nav,"➕", "Post listing", "post.html");
+        addLink(nav, "📦", "My listings", "mylistings.html");
 
         const logoutBtn = document.createElement("button");
-        logoutBtn.textContent = "Logout";
+        logoutBtn.textContent = "🚪  Logout";
+        logoutBtn.className = "nav-logout";
         logoutBtn.addEventListener("click", () => {
             localStorage.removeItem("token");
             window.location.href = "index.html";
         });
         nav.appendChild(logoutBtn);
     } else {
-        addLink(nav, "Login", "login.html");
-        addLink(nav, "Register", "register.html");
+        addLink(nav, "🔑", "Login", "login.html");
+        addLink(nav, "📝", "Register", "register.html");
     }
 }
 
