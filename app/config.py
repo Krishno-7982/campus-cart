@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     MAIL_PORT:int
     ALLOWED_EMAIL_DOMAIN: str = ""
     TEST_DATABASE_URL: str = ""
+    BASE_URL: str = "http://127.0.0.1:8000"
+    CORS_ORIGINS: str = "http://127.0.0.1:5500,http://localhost:5500"
     
     model_config = SettingsConfigDict(env_file=".env")
 settings = Settings() 

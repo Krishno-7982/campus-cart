@@ -12,13 +12,13 @@ from app.limiter import limiter
 from app.seed import seed_categories
 from user.routers import user_routes
 from listing.routers import category_routes, listing_routes
-
+from app.config import settings
 os.makedirs("uploads", exist_ok=True)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    seed_categories()   # runs once when the server starts
+    seed_categories() 
     yield
 
 
@@ -29,14 +29,10 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://127.0.0.1:5500",
-        "http://localhost:5500",
-    ],
+    allow_origins=[o.strip() for o in settings.CORS_ORIGINS.split(",") if o.strip()],
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 app.include_router(user_routes)

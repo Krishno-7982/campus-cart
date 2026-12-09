@@ -25,7 +25,7 @@ def create_user(
 ):
     user = controller.register(body, db)
     token = controller.create_verification_token(user.id)
-    link = f"http://127.0.0.1:8000/user/verify?token={token}"
+    link = f"{settings.BASE_URL.rstrip('/')}/user/verify?token={token}"
     bg_tasks.add_task(send_email, [user.email], user.name, link)
     return user
 
