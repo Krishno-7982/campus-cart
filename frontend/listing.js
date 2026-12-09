@@ -42,7 +42,7 @@ function renderDetails(item) {
         photos.className = "photos";
         for (const image of item.images) {
             const img = document.createElement("img");
-            img.src = API + image.image_url;
+            img.src = imageSrc(item.images[0].image_url);
             img.alt = item.title;
             photos.appendChild(img);
         }

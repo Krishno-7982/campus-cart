@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     TEST_DATABASE_URL: str = ""
     BASE_URL: str = "http://127.0.0.1:8000"
     CORS_ORIGINS: str = "http://127.0.0.1:5500,http://localhost:5500"
-    
+    CLOUDINARY_CLOUD_NAME: str = ""
+    CLOUDINARY_API_KEY: str = ""
+    CLOUDINARY_API_SECRET: str = ""
     model_config = SettingsConfigDict(env_file=".env")
 settings = Settings() 

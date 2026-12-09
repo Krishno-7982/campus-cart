@@ -1,5 +1,10 @@
 const API = "http://127.0.0.1:8000";
 
+function imageSrc(url) {
+    return url.startsWith("http") ? url : API + url;
+}
+
+
 function addLink(nav, icon, text, href) {
     const a = document.createElement("a");
     a.textContent = icon + "  " + text;

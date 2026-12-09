@@ -80,7 +80,7 @@ function renderMine(listings) {
 
         if (item.images.length > 0) {
             const img = document.createElement("img");
-            img.src = API + item.images[0].image_url;
+            img.src = imageSrc(item.images[0].image_url);
             img.alt = item.title;
             card.appendChild(img);
         }else{
