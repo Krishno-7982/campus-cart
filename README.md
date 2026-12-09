@@ -109,26 +109,11 @@ Notes:
 
 ### 6. Create the tables
 
-The app creates its tables, and seeds the default categories, on startup. Run the server once, then stop it with `Ctrl+C`:
-
 ```bash
-uvicorn main:app --reload
-```
-
-Then tell Alembic the database is up to date:
-
-```bash
-alembic stamp head
-```
-
-For future schema changes, use:
-
-```bash
-alembic revision --autogenerate -m "describe the change"
 alembic upgrade head
 ```
 
-Always read the generated migration file before applying it.
+The default categories are added automatically the first time the server starts.
 
 ### 7. Start the server
 
@@ -140,6 +125,19 @@ uvicorn main:app --reload
 - Swagger UI: http://127.0.0.1:8000/docs
 
 To call protected routes in Swagger, log in with `POST /user/login`, click **Authorize**, and paste the `access_token`.
+
+Then see the [Frontend](#frontend) section below to open the website.
+
+### Changing the database schema
+
+After editing a model in `app/models.py`, generate and apply a migration:
+
+```bash
+alembic revision --autogenerate -m "describe the change"
+alembic upgrade head
+```
+
+Always read the generated file in `alembic/versions/` before applying it.
 
 ## Frontend
 
@@ -241,13 +239,11 @@ Uploaded images are served from `/uploads/<filename>`.
 - Seller phone numbers are visible to anyone who opens a listing, including visitors who are not logged in. A login gate is planned.
 - Uploaded images are stored on the local disk, which does not survive redeploys on most hosting platforms.
 - The verification link in the email points to `http://127.0.0.1:8000`, so it only works on the machine running the backend. It needs a `BASE_URL` setting before deployment.
-- A fresh database is created with `create_all` plus `alembic stamp head`, because the first migration only adds a column to an existing table.
 - The access token is kept in `localStorage` and lasts 60 minutes; there is no refresh token yet.
 
 ## Roadmap
 
 - Hide seller phone numbers from logged-out visitors
-- Baseline Alembic migration so a fresh database can be set up with `alembic upgrade head` alone
 - Cloudinary for image storage, then deployment (hosted PostgreSQL, backend and frontend)
 - Sorting (newest, price low to high, price high to low), card badges and loading skeletons
 - Real-time buyer-seller chat with WebSockets
