@@ -1,6 +1,6 @@
 # Campus Cart
 
-A marketplace where NIT Meghalaya students can buy and sell used items within their campus community. Built with FastAPI and PostgreSQL.
+A marketplace where NIT Meghalaya students can buy and sell used items within their campus community. Built with FastAPI, PostgreSQL and a plain HTML, CSS and JavaScript frontend.
 
 ## Features
 
@@ -30,6 +30,7 @@ A marketplace where NIT Meghalaya students can buy and sell used items within th
 | fastapi-mail | Verification emails |
 | SlowAPI | Rate limiting |
 | pytest | Automated tests |
+| HTML, CSS, JavaScript | Frontend (no framework) |
 
 ## Project structure
 
@@ -38,8 +39,10 @@ campus-cart/
 ├── app/            # config, db, models, auth helper, mail, limiter, storage, seed
 ├── user/           # routers, controller, dtos
 ├── listing/        # routers, controller, dtos
+├── frontend/       # HTML pages, style.css, common.js and one script per page
 ├── alembic/        # database migrations
 ├── tests/          # pytest tests
+├── docs/           # screenshots used in this README
 ├── uploads/        # uploaded images (git-ignored)
 ├── main.py
 ├── alembic.ini
@@ -102,11 +105,11 @@ Notes:
   `python -c "import secrets; print(secrets.token_hex(32))"`
 - `MAIL_PASSWORD` must be a Gmail **App Password** (requires 2-Step Verification), not your normal password.
 - Leave `ALLOWED_EMAIL_DOMAIN` empty during development. Set it to your college domain (for example `nitm.ac.in`) to restrict signups.
-- Real environment variables override values in `.env`.
+- Real environment variables override values in `.env`. If a setting seems to be ignored, check that no environment variable with the same name is set.
 
 ### 6. Create the tables
 
-The app creates its tables on startup. Run the server once, then stop it with `Ctrl+C`:
+The app creates its tables, and seeds the default categories, on startup. Run the server once, then stop it with `Ctrl+C`:
 
 ```bash
 uvicorn main:app --reload
@@ -138,6 +141,35 @@ uvicorn main:app --reload
 
 To call protected routes in Swagger, log in with `POST /user/login`, click **Authorize**, and paste the `access_token`.
 
+## Frontend
+
+1. Start the backend from the project root and keep it running:
+
+   ```bash
+   uvicorn main:app --reload
+   ```
+
+2. In VS Code, install the **Live Server** extension, open `frontend/index.html`, and choose **Open with Live Server**. The site opens at `http://127.0.0.1:5500/frontend/index.html`.
+
+3. The backend only accepts requests from `http://127.0.0.1:5500` and `http://localhost:5500` (the CORS list in `main.py`). If you serve the frontend from another address, add it there.
+
+4. The backend address is the `API` constant in `frontend/common.js`. Change it if the backend runs somewhere else.
+
+| Page | Purpose |
+|---|---|
+| `index.html` | Browse, search and filter by category |
+| `listing.html?id=...` | Listing details, photos, contact and report |
+| `post.html` | Post a listing with photos (login required) |
+| `mylistings.html` | Mark your listings sold or delete them (login required) |
+| `login.html`, `register.html` | Sign in and create an account |
+
+## Try it out
+
+1. Open the site and register an account.
+2. Open the verification link from the email. (During development you can also run `UPDATE users SET is_verified = true WHERE email = 'you@example.com';` in the database.)
+3. Log in, then use **Post listing** to add an item with photos.
+4. Create a second account to browse, contact and report listings as a buyer.
+
 ## Running the tests
 
 1. Create a separate test database:
@@ -164,7 +196,7 @@ The tests use the test database, fake the email sender, and disable rate limitin
 | GET | `/user/verify?token=...` | Verify email address | No |
 | POST | `/user/login` | Log in and receive a JWT (5/min) | No |
 | GET | `/user/me` | Current user's profile | Yes |
-| GET | `/categories/` | List categories | Yes |
+| GET | `/categories/` | List categories | No |
 | GET | `/listings/` | Browse available listings. Query params: `q`, `category_id`, `min_price`, `max_price`, `condition`, `skip`, `limit` | No |
 | GET | `/listings/me` | Your own listings, including sold ones | Yes |
 | GET | `/listings/{id}` | One listing | No |
@@ -176,18 +208,6 @@ The tests use the test database, fake the email sender, and disable rate limitin
 | POST | `/listings/{id}/report` | Report a listing | Yes |
 
 Uploaded images are served from `/uploads/<filename>`.
-
-## Frontend
-
-1. Make sure the backend is configured as described above, then start it from the project root:
-
-   ```bash
-   uvicorn main:app --reload
-   ```
-
-2. In VS Code, open `frontend/index.html` and use **Open with Live Server**. Keep the backend running in its terminal while you browse the frontend.
-
-3. The frontend API base address is configured by the `API` constant in `frontend/common.js`. Update it if your backend is running at a different address.
 
 ## Screenshots
 
@@ -213,15 +233,26 @@ Uploaded images are served from `/uploads/<filename>`.
 - Ownership checks return 403 when a user modifies someone else's listing.
 - Uploads are validated by type and size and saved under random filenames.
 - Rate limiting on register and login.
+- The frontend renders user-written text with `textContent`, so a listing title cannot inject HTML or scripts (XSS).
 - Secrets live in `.env`, which is git-ignored.
+
+## Known limitations
+
+- Seller phone numbers are visible to anyone who opens a listing, including visitors who are not logged in. A login gate is planned.
+- Uploaded images are stored on the local disk, which does not survive redeploys on most hosting platforms.
+- The verification link in the email points to `http://127.0.0.1:8000`, so it only works on the machine running the backend. It needs a `BASE_URL` setting before deployment.
+- A fresh database is created with `create_all` plus `alembic stamp head`, because the first migration only adds a column to an existing table.
+- The access token is kept in `localStorage` and lasts 60 minutes; there is no refresh token yet.
 
 ## Roadmap
 
+- Hide seller phone numbers from logged-out visitors
+- Baseline Alembic migration so a fresh database can be set up with `alembic upgrade head` alone
+- Cloudinary for image storage, then deployment (hosted PostgreSQL, backend and frontend)
+- Sorting (newest, price low to high, price high to low), card badges and loading skeletons
 - Real-time buyer-seller chat with WebSockets
 - Price suggestion using machine learning
 - Recommendations for similar items
-- Baseline Alembic migration so a fresh database can be set up with `alembic upgrade head` alone
-- Cloudinary for image storage and deployment
 
 ## Author
 
