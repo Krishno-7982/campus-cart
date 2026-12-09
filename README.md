@@ -106,6 +106,7 @@ Notes:
 - `MAIL_PASSWORD` must be a Gmail **App Password** (requires 2-Step Verification), not your normal password.
 - Leave `ALLOWED_EMAIL_DOMAIN` empty during development. Set it to your college domain (for example `nitm.ac.in`) to restrict signups.
 - Real environment variables override values in `.env`. If a setting seems to be ignored, check that no environment variable with the same name is set.
+- Cloudinary settings are optional in development. If set, images are stored on Cloudinary. If empty, they're saved to `uploads/`.
 
 ### 6. Create the tables
 
@@ -237,14 +238,14 @@ Uploaded images are served from `/uploads/<filename>`.
 ## Known limitations
 
 - Seller phone numbers are visible to anyone who opens a listing, including visitors who are not logged in. A login gate is planned.
-- Uploaded images are stored on the local disk, which does not survive redeploys on most hosting platforms.
+- Without Cloudinary configured, uploaded images are stored on the local disk, which does not survive redeploys on most hosting platforms.
 - The verification link in the email points to `http://127.0.0.1:8000`, so it only works on the machine running the backend. It needs a `BASE_URL` setting before deployment.
 - The access token is kept in `localStorage` and lasts 60 minutes; there is no refresh token yet.
+- `BASE_URL` is the public address of the backend (used in verification emails), and `CORS_ORIGINS` lists the frontend addresses allowed to call the API.
 
 ## Roadmap
 
 - Hide seller phone numbers from logged-out visitors
-- Cloudinary for image storage, then deployment (hosted PostgreSQL, backend and frontend)
 - Sorting (newest, price low to high, price high to low), card badges and loading skeletons
 - Real-time buyer-seller chat with WebSockets
 - Price suggestion using machine learning
