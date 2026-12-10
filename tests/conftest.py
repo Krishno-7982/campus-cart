@@ -51,6 +51,7 @@ def make_user_token(client):
     def _make(email="seller@example.com"):
         client.post("/user/register", json={
             "name": "Seller", "email": email, "password": "password123",
+            "phone": "9876543210",
         })
         db = TestSession()
         db.query(User).filter(User.email == email).update({"is_verified": True})
