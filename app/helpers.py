@@ -41,3 +41,27 @@ def is_authenticated(
             headers={"WWW-Authenticate": "Bearer"},
         )
     return user
+
+
+optional_bearer = HTTPBearer(auto_error=False)
+
+
+def get_optional_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(optional_bearer),
+    db: Session = Depends(get_db),
+):
+    if credentials is None:
+        return None
+    try:
+        data = jwt.decode(
+            credentials.credentials,
+            settings.SECRET_KEY,
+            algorithms=[settings.ALGORITHM],
+        )
+        if data.get("purpose") == "verify":
+            return None
+        user_id = int(data["sub"])
+    except (InvalidTokenError, KeyError, ValueError):
+        return None
+
+    return db.query(User).filter(User.id == user_id).first()

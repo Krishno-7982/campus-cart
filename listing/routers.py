@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query, UploadFile, File
+from fastapi import APIRouter, Depends, status, Query, UploadFile, File
 from sqlalchemy.orm import Session 
 from listing.dtos import CategoryOut, ListingOut, ListingCreate, ListingUpdate
 from app.db import get_db
-from app.helpers import is_authenticated
-from app.models import Condition, Listing
+from app.helpers import is_authenticated, get_optional_user
+from app.models import Condition
 from listing.dtos import ReportCreate
 from listing import controller
 
@@ -36,12 +36,19 @@ def browse_listings(
     condition: Condition | None = None,
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=50),
+    current_user = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
-    return controller.get_listings(
-        db, q, category_id, min_price, max_price, condition, skip, limit
-    )
-
+    listings = [
+        ListingOut.model_validate(l)
+        for l in controller.get_listings(
+            db, q, category_id, min_price, max_price, condition, skip, limit
+        )
+    ]
+    if current_user is None:
+        for l in listings:
+            l.seller.phone = None
+    return listings
 
 @listing_routes.get("/me", response_model=list[ListingOut])
 def read_my_listings(
@@ -52,9 +59,15 @@ def read_my_listings(
 
 
 @listing_routes.get("/{listing_id}", response_model=ListingOut)
-def read_listing(listing_id: int, db: Session = Depends(get_db)):
-    return controller.get_listing(listing_id, db)
-
+def read_listing(
+    listing_id: int,
+    current_user = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    listing = ListingOut.model_validate(controller.get_listing(listing_id, db))
+    if current_user is None:
+        listing.seller.phone = None
+    return listing
 
 @listing_routes.patch("/{listing_id}/sold", response_model=ListingOut)
 def sell_listing(
