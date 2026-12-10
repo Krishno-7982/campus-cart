@@ -15,7 +15,14 @@ async function loadListing() {
     }
 
     try {
-        const response = await fetch(API + "/listings/" + id);
+        // Send the token only if it is still valid, so the backend knows who is asking
+        const saved = localStorage.getItem("token");
+        const headers = {};
+        if (saved && tokenIsValid(saved)) {
+            headers["Authorization"] = "Bearer " + saved;
+        }
+
+        const response = await fetch(API + "/listings/" + id, { headers });
 
         if (response.status === 404) {
             msg.textContent = "Listing not found.";
@@ -29,6 +36,7 @@ async function loadListing() {
         const data = await response.json();
         renderDetails(data);
     } catch (err) {
+        console.error(err);
         msg.textContent = "Cannot reach the server. Is the backend running?";
     }
 }
@@ -42,7 +50,7 @@ function renderDetails(item) {
         photos.className = "photos";
         for (const image of item.images) {
             const img = document.createElement("img");
-            img.src = imageSrc(item.images[0].image_url);
+            img.src = imageSrc(image.image_url);
             img.alt = item.title;
             photos.appendChild(img);
         }
@@ -60,19 +68,33 @@ function renderDetails(item) {
     addText(container, "h3", "Seller");
     addText(container, "p", item.seller.name);
     addText(container, "p", item.seller.hostel || "Day Scholar");
-    addText(container, "p", item.seller.phone || "Phone not provided");
 
-    const link = item.seller.phone ? whatsAppLink(item.seller.phone, item.title) : null;
+    
+    const savedToken = localStorage.getItem("token");
+    const loggedIn = savedToken && tokenIsValid(savedToken);
 
-    if (link && item.status === "available") {
-        const contact = document.createElement("a");
-        contact.className = "contact-btn";
-        contact.textContent = "Contact seller on WhatsApp";
-        contact.href = link;
-        contact.target = "_blank";
-        contact.rel = "noopener";
-        container.appendChild(contact);
+    if (loggedIn) {
+        addText(container, "p", item.seller.phone || "Phone not provided");
+
+        const link = item.seller.phone ? whatsAppLink(item.seller.phone, item.title) : null;
+        if (link && item.status === "available") {
+            const contact = document.createElement("a");
+            contact.className = "contact-btn";
+            contact.textContent = "Contact seller on WhatsApp";
+            contact.href = link;
+            contact.target = "_blank";
+            contact.rel = "noopener";
+            container.appendChild(contact);
+        }
+    } else {
+        const prompt = document.createElement("a");
+        prompt.className = "login-prompt";
+        prompt.textContent = "Log in to see the seller's contact details";
+        prompt.href = "login.html?next=" +
+            encodeURIComponent(window.location.pathname + window.location.search);
+        container.appendChild(prompt);
     }
+
     const reportBtn = document.createElement("button");
     reportBtn.className = "report-btn";
     reportBtn.textContent = "Report this listing";
@@ -83,7 +105,6 @@ function renderDetails(item) {
     reportMsg.id = "reportMsg";
     container.appendChild(reportMsg);
 }
-
 
 async function reportListing(listingId) {
     const reportMsg = document.getElementById("reportMsg");
@@ -125,17 +146,17 @@ async function reportListing(listingId) {
         reportMsg.textContent = "Cannot reach the server. Is the backend running?";
     }
 }
+
 function whatsAppLink(phone, title) {
     let digits = phone.replace(/\D/g, "");
     if (digits.length === 10) {
         digits = "91" + digits;
     }
     if (digits.length < 11) {
-        return null;   // not a usable number
+        return null;
     }
     const message = encodeURIComponent(`Hi, I am interested in your listing "${title}". Is it still available?`);
     return `https://wa.me/${digits}?text=${message}`;
 }
-
 
 loadListing();

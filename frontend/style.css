@@ -544,7 +544,21 @@ a.card {
   line-height: 1;
   cursor: pointer;
 }
+.login-prompt {
+  display: block;
+  text-align: center;
+  margin-top: 1rem;
+  padding: 0.8rem 1.2rem;
+  background: var(--primary-soft);
+  color: var(--primary);
+  text-decoration: none;
+  border-radius: 10px;
+  font-weight: 600;
+}
 
+.login-prompt:hover {
+  background: #e0e7ff;
+}
 /* ---------- Phones ---------- */
 @media (max-width: 600px) {
   .photos img {
