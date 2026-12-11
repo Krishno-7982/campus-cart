@@ -1,4 +1,4 @@
-const API = "http://127.0.0.1:8000";
+const API = "https://campus-cart-api-cxed.onrender.com";
 
 function imageSrc(url) {
     return url.startsWith("http") ? url : API + url;
